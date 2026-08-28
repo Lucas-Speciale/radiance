@@ -1,0 +1,70 @@
+{
+  "manifest_version": 1,
+  "updated_at": "2026-08-20",
+  "sources": [
+    {
+      "id": "ghsl-wup-mtuc-r2025a-v1.1-statistics",
+      "status": "downloaded_verified",
+      "retrieved_at": "2026-08-20",
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_WUP_MTUC_GLOBE_R2025A/V1-1/GHS_WUP_MTUC_GLOBE_R2025A_V1_1_statistics.zip",
+      "path": "raw/ghsl/GHS_WUP_MTUC_GLOBE_R2025A_V1_1_statistics.zip",
+      "bytes": 48939422,
+      "sha256": "2195f3457d0fa016719d3bf1e51fc9928e1f33689e23122d20f23ec50c76c398",
+      "integrity": "zip_test_passed"
+    },
+    {
+      "id": "ghsl-wup-mtuc-r2025a-v1.1-vector",
+      "status": "downloaded_verified",
+      "retrieved_at": "2026-08-20",
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_WUP_MTUC_GLOBE_R2025A/V1-1/GHS_WUP_MTUC_GLOBE_R2025A_V1_1_vector.zip",
+      "path": "raw/ghsl/GHS_WUP_MTUC_GLOBE_R2025A_V1_1_vector.zip",
+      "bytes": 36461043,
+      "sha256": "7f927a52a1f4a833c7c65eb6fd0e1bee86f53e329a8453cb6e04c7459c49acfa",
+      "integrity": "zip_test_passed"
+    },
+    {
+      "id": "un-wup-2025-degurba-cities-population-surface",
+      "status": "downloaded_verified",
+      "retrieved_at": "2026-08-20",
+      "url": "https://population.un.org/wup/assets/Download/Cities/WUP2025-DB-DEGURBA-Cities-Population-Surface-Data.csv.gz",
+      "path": "raw/un-wup/WUP2025-DB-DEGURBA-Cities-Population-Surface-Data.csv.gz",
+      "bytes": 58726569,
+      "sha256": "e9c9b41e374d776a9983e39bab54755405cecc263134db68ee706049294cd114",
+      "integrity": "gzip_test_passed"
+    },
+    {
+      "id": "nasa-vnp46a4-2025-complete-archive",
+      "status": "complete_540_of_540_sources_verified_processed_and_deleted",
+      "retrieved_at": "2026-08-20",
+      "manifest_path": "interim/nasa-vnp46a4/2025-download-manifest.json",
+      "api_details_path": "interim/nasa-vnp46a4/2025-api-details.json",
+      "file_count": 540,
+      "total_bytes": 53082069875,
+      "coverage": {
+        "west": -180,
+        "south": -70,
+        "east": 180,
+        "north": 80
+      },
+      "processed_checkpoint": "processed/nasa-vnp46a4/2025/checkpoint.json",
+      "completion_report": "processed/nasa-vnp46a4/2025/COMPLETED.md",
+      "pipeline": "pipeline/process_vnp46a4_year.py",
+      "integrity": "manifest_counts_and_byte_total_verified; per-file MD5 required before processing"
+    },
+    {
+      "id": "nasa-vnp46a4-2025-h18v04-pilot",
+      "status": "processed_verified_source_deleted_after_completion",
+      "retrieved_at": "2026-08-20",
+      "url": "https://ladsweb.modaps.eosdis.nasa.gov/api/v2/content/archives/VNP46A4.A2025001.h18v04.002.2026076174006.h5",
+      "path": "raw/nasa-vnp46a4/2025/VNP46A4.A2025001.h18v04.002.2026076174006.h5",
+      "bytes": 117061229,
+      "sha256": "a4541af88a7b8d61320aa9fcfde20482c663824246ef5141115bdec6e1f6c2e1",
+      "nasa_cksum": 3030855331,
+      "integrity": "hdf5_signature_and_nasa_cksum_passed",
+      "tile": "h18v04",
+      "approximate_bounds": "0E to 10E, 40N to 50N",
+      "derived_preview": "interim/nasa-pilot/2025-h18v04/radiance-preview-color.png",
+      "derived_stats": "interim/nasa-pilot/2025-h18v04/pilot-stats.json"
+    }
+  ]
+}

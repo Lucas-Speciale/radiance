@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="background" cx="78%" cy="45%" r="80%">
+      <stop offset="0" stop-color="#172128"/>
+      <stop offset=".46" stop-color="#090d12"/>
+      <stop offset="1" stop-color="#030507"/>
+    </radialGradient>
+    <radialGradient id="warm" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#d96f47" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#d96f47" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-200%" y="-200%" width="400%" height="400%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="globe"><circle cx="883" cy="317" r="218"/></clipPath>
+  </defs>
+  <rect width="1200" height="630" fill="url(#background)"/>
+  <circle cx="1008" cy="301" r="370" fill="url(#warm)"/>
+  <g fill="#d98a62" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="4">
+    <text x="72" y="94">ANNUAL NOCTURNAL RADIANCE · 2025</text>
+  </g>
+  <text x="67" y="265" fill="#f7f4eb" font-family="Georgia, 'Times New Roman', serif" font-size="124" letter-spacing="-8">Radiance</text>
+  <text x="76" y="320" fill="#b7bbb7" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="600">The night has another geography.</text>
+  <text x="76" y="540" fill="#6f7977" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="2">NASA BLACK MARBLE · GHSL URBAN CENTRES</text>
+  <circle cx="883" cy="317" r="218" fill="#030608" stroke="#7c4b3c" stroke-opacity=".55" stroke-width="2"/>
+  <g clip-path="url(#globe)" fill="none" stroke="#d7ddd8" stroke-opacity=".08">
+    <path d="M660 281c130-58 282-57 446 4M675 365c125-39 265-38 410 5M715 207c94 39 197 52 307 38"/>
+    <ellipse cx="883" cy="317" rx="87" ry="218"/><ellipse cx="883" cy="317" rx="156" ry="218"/>
+  </g>
+  <g fill="#f9f0d2" filter="url(#glow)">
+    <circle cx="751" cy="249" r="3"/><circle cx="773" cy="278" r="2"/><circle cx="797" cy="231" r="2.5"/>
+    <circle cx="815" cy="306" r="4"/><circle cx="840" cy="272" r="2"/><circle cx="858" cy="344" r="3"/>
+    <circle cx="879" cy="292" r="4"/><circle cx="900" cy="367" r="2.4"/><circle cx="922" cy="329" r="3"/>
+    <circle cx="944" cy="255" r="2"/><circle cx="964" cy="293" r="3.6"/><circle cx="990" cy="341" r="2"/>
+    <circle cx="1012" cy="276" r="2.8"/><circle cx="1034" cy="384" r="2"/><circle cx="781" cy="391" r="2.8"/>
+    <circle cx="827" cy="411" r="2"/><circle cx="872" cy="428" r="3"/><circle cx="930" cy="431" r="2.4"/>
+    <circle cx="982" cy="407" r="3"/><circle cx="735" cy="334" r="2"/>
+  </g>
+  <g fill="#df8354">
+    <circle cx="717" cy="195" r="2"/><circle cx="746" cy="431" r="2.5"/><circle cx="805" cy="169" r="1.8"/>
+    <circle cx="853" cy="191" r="2.2"/><circle cx="916" cy="172" r="1.7"/><circle cx="1006" cy="201" r="2.5"/>
+    <circle cx="1068" cy="241" r="2"/><circle cx="1080" cy="329" r="2.7"/><circle cx="1056" cy="448" r="2"/>
+    <circle cx="997" cy="493" r="2.6"/><circle cx="914" cy="516" r="1.8"/><circle cx="808" cy="495" r="2.3"/>
+    <circle cx="1117" cy="177" r="2.6"/><circle cx="1142" cy="280" r="1.8"/><circle cx="1112" cy="420" r="2.2"/>
+  </g>
+</svg>

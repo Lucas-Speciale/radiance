@@ -1,0 +1,21 @@
+{
+  "product": "Radiance",
+  "year": 2025,
+  "cityCount": 12043,
+  "texture": "lights-2025-4096x2048.png",
+  "textureDimensions": [
+    4096,
+    2048
+  ],
+  "highResolutionTexture": "lights-2025-8192x4096.png",
+  "highResolutionTextureDimensions": [
+    8192,
+    4096
+  ],
+  "globalGridResolutionAtEquatorKm": 4.9,
+  "cityData": "cities-2025.json",
+  "citySource": "GHSL GHS_WUP_MTUC_GLOBE_R2025A V1.1",
+  "lightSource": "NASA Black Marble VNP46A4 Collection 2",
+  "brightnessMethod": "Local-background-corrected annual radiance footprint index; comparative, not electrical output",
+  "colourMethod": "Cool-to-warm percentile of observed radiance footprint relative to population; comparative, not energy use"
+}
