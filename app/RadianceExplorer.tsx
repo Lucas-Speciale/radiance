@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -65,7 +66,11 @@ const TAU = Math.PI * 2;
 const GLOBE_CAMERA = 3.4;
 const FIELD_SCALE = 1.95;
 
-const subscribeToUrlState = () => () => undefined;
+const subscribeToUrlState = (onStoreChange: () => void) => {
+  window.queueMicrotask(onStoreChange);
+  window.addEventListener("popstate", onStoreChange);
+  return () => window.removeEventListener("popstate", onStoreChange);
+};
 const readShowcaseState = () => {
   const parameters = new URLSearchParams(window.location.search);
   return parameters.get("showcase") === "1" || parameters.get("embed") === "1";
@@ -555,11 +560,22 @@ const RadianceField = forwardRef<FieldHandle, {
   const constellationCameraRef = useRef<CameraState>({ yaw: -0.08, pitch: 0.04, zoom: 0.92 });
   const cameraTargetRef = useRef<CameraState | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (previousModeRef.current === mode) return;
     const view = viewRef.current;
     view.yaw = normalizeAngle(view.yaw);
     view.target = mode === "nebula" ? 1 : 0;
+    if (showcase && mode === "nebula") {
+      Object.assign(view, constellationCameraRef.current, {
+        yaw: view.yaw,
+        morph: 1,
+        target: 1,
+        lastInput: performance.now(),
+      });
+      cameraTargetRef.current = null;
+      previousModeRef.current = mode;
+      return;
+    }
     if (mode === "nebula") {
       earthCameraRef.current = { yaw: view.yaw, pitch: view.pitch, zoom: view.zoom };
       cameraTargetRef.current = { ...constellationCameraRef.current, yaw: view.yaw };
@@ -574,7 +590,7 @@ const RadianceField = forwardRef<FieldHandle, {
     }
     view.lastInput = performance.now();
     previousModeRef.current = mode;
-  }, [mode]);
+  }, [mode, showcase]);
 
   useEffect(() => {
     motionRef.current = motion;
@@ -1303,6 +1319,7 @@ export function RadianceExplorer() {
   const [focusOpen, setFocusOpen] = useState(false);
   const [pointCount, setPointCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [urlStateReady, setUrlStateReady] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -1347,6 +1364,7 @@ export function RadianceExplorer() {
     setMode(urlMode);
     setSelected(urlCities);
     urlStateAppliedRef.current = true;
+    setUrlStateReady(true);
     if (urlCities[0]) {
       requestAnimationFrame(() => requestAnimationFrame(() => fieldRef.current?.focusCity(urlCities[0])));
     }
@@ -1405,7 +1423,7 @@ export function RadianceExplorer() {
   }
 
   return (
-    <main className={`radiance-app mode-${mode}${showcase ? " showcase-mode" : ""}`}>
+    <main className={`radiance-app mode-${mode}${showcase ? " showcase-mode" : ""}${showcase && !urlStateReady ? " showcase-pending" : ""}`}>
       <div className="cosmic-haze" aria-hidden="true" />
       <RadianceField
         ref={fieldRef}
