@@ -12,10 +12,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Project shape
 
-- Stack: Next.js, React, TypeScript, Vinext, Vite, Cloudflare Workers, Vitest
-- Runtime: browser experience served by a Worker; no application database or runtime data API
+- Stack: Next.js, React, TypeScript, Cloudflare Pages, Vitest
+- Runtime: statically exported browser experience; no application database or runtime data API
 - Local preview: `http://localhost:4317`
-- Hosting: OpenAI Sites-compatible build with `.openai/hosting.json`
+- Hosting: Cloudflare Pages project `radiance`
 
 Read `README.md` for the product, architecture, and data overview. `PROJECT_PLAN.md` and `DATA_AUDIT.md` preserve the experience plan and source investigation.
 
@@ -28,7 +28,7 @@ pnpm lint
 pnpm build
 ```
 
-Run all three validation commands before handoff. The production build is written to ignored `dist/`.
+Run all three validation commands before handoff. The production build is written to ignored `out/`.
 
 ## Data rules
 
@@ -51,10 +51,10 @@ Run all three validation commands before handoff. The production build is writte
 
 - Extend `app/RadianceExplorer.tsx` and focused helpers rather than adding parallel renderers.
 - Keep non-visual calculations in `lib/` and cover them with Vitest.
-- The Sites Vite plugin and `.openai/hosting.json` are required build infrastructure.
+- Preserve the static Next.js export unless a requested feature genuinely requires a server runtime.
 - Remove superseded styles, types, state, and copy in the same change that replaces them.
 - Keep the app backend-free unless a requested feature genuinely requires a binding.
 
 ## Deployment
 
-`.github/workflows/ci.yml` validates tests, lint, and the production build. It does not deploy. Do not create a deployment target, add production credentials, push, or publish unless the user explicitly asks.
+`.github/workflows/deploy.yml` validates tests, lint, and the production build, then deploys `out/` to the Cloudflare Pages project `radiance`. The production hostname is `radiance.lucasspeciale.com`. Do not create another hosting target or substitute a platform-generated hostname for the public URL.

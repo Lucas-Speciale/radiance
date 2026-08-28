@@ -1,22 +1,22 @@
-name: Validate
+name: Deploy to Cloudflare Pages
 
 on:
   push:
     branches:
       - main
-  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
+  deployments: write
 
 concurrency:
-  group: radiance-validation-${{ github.ref }}
+  group: radiance-production
   cancel-in-progress: true
 
 jobs:
-  validate:
-    name: Test, lint, and build
+  deploy:
+    name: Test, build, and deploy
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -38,3 +38,11 @@ jobs:
 
       - name: Validate project
         run: pnpm test && pnpm lint && pnpm build
+
+      - name: Deploy production
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy out --project-name=radiance --branch=main
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}

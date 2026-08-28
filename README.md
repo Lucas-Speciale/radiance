@@ -32,7 +32,7 @@ pnpm build
 
 ## Architecture
 
-Radiance uses Next.js, React, Vinext, and a canvas/WebGL renderer. The deployed experience has no application database or runtime data API: the browser loads immutable textures and city records from `public/data/radiance/`, while the Cloudflare Worker serves the compiled app and image route.
+Radiance uses Next.js, React, and a canvas/WebGL renderer. The deployed experience has no application database or runtime data API: the browser loads immutable textures and city records from `public/data/radiance/`, and Cloudflare Pages serves the static export.
 
 ```text
 NASA radiance + GHSL urban centres
@@ -80,15 +80,13 @@ tests/                          Vitest unit tests
 scripts/build_radiance_data.py  Offline browser-asset build
 data/                           Provenance, pipeline, and ignored source workspace
 public/data/radiance/           Deployable generated assets
-worker/                         Cloudflare Worker entry point
-build/                          OpenAI Sites packaging plugin
-.github/workflows/              Pull-request and main-branch validation
+.github/workflows/              Main-branch validation and deployment
 AGENTS.md                       Maintainer and agent instructions
 ```
 
 ## Deployment
 
-The repository retains `.openai/hosting.json`, the Sites packaging plugin, and a Cloudflare-compatible Worker build. GitHub Actions validates tests, lint, and production compilation; publishing is intentionally separate until a production project and domain are selected.
+Next.js exports the production site to `out/`. GitHub Actions validates tests and lint, builds the static export, and deploys it to the Cloudflare Pages project named `radiance`. The public experience lives at [radiance.lucasspeciale.com](https://radiance.lucasspeciale.com).
 
 ## Source availability
 

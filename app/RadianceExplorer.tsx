@@ -1003,14 +1003,14 @@ const RadianceField = forwardRef<FieldHandle, {
   const nearestCity = useCallback((x: number, y: number) => {
     let nearest: ProjectedCity | null = null;
     let bestDistance = 15;
-    cityPositionsRef.current.forEach((entry) => {
-      if (!entry.visible) return;
+    for (const entry of cityPositionsRef.current) {
+      if (!entry.visible) continue;
       const distance = Math.hypot(entry.x - x, entry.y - y);
       if (distance < bestDistance) {
         nearest = entry;
         bestDistance = distance;
       }
-    });
+    }
     return nearest;
   }, []);
 
