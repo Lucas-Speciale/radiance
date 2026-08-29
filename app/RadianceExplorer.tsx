@@ -65,6 +65,7 @@ interface ProjectedCity {
 const TAU = Math.PI * 2;
 const GLOBE_CAMERA = 3.4;
 const FIELD_SCALE = 1.95;
+const AMBIENT_RESUME_DELAY_MS = 6000;
 
 const subscribeToUrlState = (onStoreChange: () => void) => {
   window.queueMicrotask(onStoreChange);
@@ -945,7 +946,7 @@ const RadianceField = forwardRef<FieldHandle, {
           + Math.abs(cameraTarget.zoom - view.zoom);
         if (Math.abs(view.target - view.morph) < 0.004 && cameraDistance < 0.004) cameraTargetRef.current = null;
       }
-      if (motionRef.current && !cameraTargetRef.current && !dragRef.current.active && now - view.lastInput > 2200) {
+      if (motionRef.current && !cameraTargetRef.current && !dragRef.current.active && now - view.lastInput > AMBIENT_RESUME_DELAY_MS) {
         const rotationSpeed = showcaseRef.current
           ? 0.00001
           : view.morph > 0.5
@@ -1315,7 +1316,7 @@ export function RadianceExplorer() {
   const [selected, setSelected] = useState<City[]>([]);
   const [query, setQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(true);
   const [focusOpen, setFocusOpen] = useState(false);
   const [pointCount, setPointCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -1567,7 +1568,7 @@ export function RadianceExplorer() {
         <span>{mode === "nebula" ? "data neighbourhoods · colour light/pop · depth population" : "GHSL urban centres"}</span>
       </div>
 
-      {guideOpen && (
+      {guideOpen && urlStateReady && !showcase && (
         <div className="guide-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setGuideOpen(false); }}>
           <section className="guide-panel" role="dialog" aria-modal="true" aria-labelledby="guide-title">
             <button className="guide-close" onClick={() => setGuideOpen(false)} aria-label="Close guide">×</button>
