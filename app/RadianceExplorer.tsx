@@ -134,9 +134,9 @@ function cityNebulaPoint(city: City): Point3 {
   const center = centers[balanceBand * 2 + densityBand];
   const organic = cloudPoint(city.id * 19.17, city.brightness);
   const wander = Math.pow(hash(city.id * 11.41 + 2.7), 9) * 0.9;
-  const x = center.x + organic.x * (0.52 + wander) + organic.z * 0.08;
-  const y = center.y + organic.y * (0.76 + wander * 0.38) + organic.x * 0.045;
-  const z = center.z + organic.z * 0.54 + (population - 0.5) * 0.62;
+  const x = center.x + organic.x * (0.36 + wander) + organic.z * 0.08;
+  const y = center.y + organic.y * (0.62 + wander * 0.38) + organic.x * 0.045;
+  const z = center.z + organic.z * 0.62 + (population - 0.5) * 0.78;
   return {
     x: Math.max(-3.2, Math.min(3.2, x)),
     y: Math.max(-1.92, Math.min(1.92, y)),
@@ -318,6 +318,8 @@ function createPointProgram(gl: WebGLRenderingContext) {
         vec3 cloud = aCloud;
         cloud.y += sin(uTime * 0.22 + aCloud.x * 1.7 + aCloud.z) * 0.014 * easedMorph;
         vec3 position = mix(aGlobe, cloud, easedMorph);
+        float horizontalFit = min(1.0, (uResolution.x / uResolution.y) / 1.35);
+        position.x *= mix(1.0, horizontalFit, easedMorph);
         position = rotateY(position, uYaw);
         position = rotateX(position, uPitch);
         float depth = 3.4 - position.z * 0.78;
@@ -431,13 +433,19 @@ function createSurfaceProgram(gl: WebGLRenderingContext) {
         float latitude = abs(vUv.y - 0.5) * 2.0;
         float polarMask = 1.0 - smoothstep(0.62, 0.82, latitude);
         float edge = smoothstep(-0.01, 0.16, vFacing);
-        float radianceAlpha = smoothstep(0.006, 0.105, signal) * edge * polarMask * vSurfaceAlpha * 0.96;
+        float radianceAlpha = smoothstep(0.004, 0.075, signal) * edge * polarMask * vSurfaceAlpha;
         float facing = clamp(vFacing, 0.0, 1.0);
         float rim = pow(1.0 - facing, 2.35) * edge;
         float silhouetteAlpha = edge * vSurfaceAlpha * (0.16 + rim * 0.22);
         if (radianceAlpha + silhouetteAlpha < 0.004) discard;
-        vec3 radianceColor = core * 1.32 + bloom * vec3(1.08, 0.92, 0.82) * 0.62;
-        vec3 surfaceColor = vec3(0.022, 0.030, 0.040) + rim * vec3(0.012, 0.018, 0.020);
+        // Lift existing midtones while retaining the texture's relative colour and fine cores.
+        vec3 radianceColor = pow(core, vec3(0.78)) * 1.42 + bloom * vec3(1.12, 1.02, 0.90) * 0.86;
+        vec3 wideGlow = (texture2D(uLights, vUv + uTexel * 9.0).rgb
+          + texture2D(uLights, vUv - uTexel * 9.0).rgb
+          + texture2D(uLights, vUv + vec2(uTexel.x, -uTexel.y) * 9.0).rgb
+          + texture2D(uLights, vUv - vec2(uTexel.x, -uTexel.y) * 9.0).rgb) * 0.25;
+        radianceColor += wideGlow * vec3(0.50, 0.43, 0.32);
+        vec3 surfaceColor = vec3(0.026, 0.037, 0.052) + rim * vec3(0.06, 0.11, 0.16);
         gl_FragColor = vec4(radianceColor * radianceAlpha + surfaceColor * silhouetteAlpha, 1.0);
       }
     `,
@@ -555,9 +563,9 @@ const RadianceField = forwardRef<FieldHandle, {
   const showcaseRef = useRef(showcase);
   const selectedRef = useRef(selected);
   const relatedCitiesRef = useRef(relatedCities);
-  const viewRef = useRef({ yaw: -0.36, pitch: 0.18, zoom: 1.08, morph: mode === "nebula" ? 1 : 0, target: mode === "nebula" ? 1 : 0, lastInput: 0 });
+  const viewRef = useRef({ yaw: -0.36, pitch: 0.18, zoom: 1.18, morph: mode === "nebula" ? 1 : 0, target: mode === "nebula" ? 1 : 0, lastInput: 0 });
   const previousModeRef = useRef(mode);
-  const earthCameraRef = useRef<CameraState>({ yaw: -0.36, pitch: 0.18, zoom: 1.08 });
+  const earthCameraRef = useRef<CameraState>({ yaw: -0.36, pitch: 0.18, zoom: 1.18 });
   const constellationCameraRef = useRef<CameraState>({ yaw: -0.08, pitch: 0.04, zoom: 0.92 });
   const cameraTargetRef = useRef<CameraState | null>(null);
 
@@ -621,17 +629,15 @@ const RadianceField = forwardRef<FieldHandle, {
   useImperativeHandle(ref, () => ({
     focusCity(city) {
       const view = viewRef.current;
-      cameraTargetRef.current = null;
       if (view.target > 0.5) {
-        view.yaw = -0.08;
-        view.pitch = 0.04;
-        view.zoom = 1.04;
-        view.lastInput = performance.now();
-        return;
+        cameraTargetRef.current = { yaw: -0.08, pitch: 0.04, zoom: 0.94 };
+      } else {
+        cameraTargetRef.current = { yaw: (-city.lon * Math.PI) / 180, pitch: (city.lat * Math.PI) / 180, zoom: 1.38 };
       }
-      view.yaw = (-city.lon * Math.PI) / 180;
-      view.pitch = (city.lat * Math.PI) / 180;
-      view.zoom = 1.58;
+      if (reducedMotionRef.current) {
+        Object.assign(view, cameraTargetRef.current);
+        cameraTargetRef.current = null;
+      }
       view.lastInput = performance.now();
     },
   }), []);
@@ -829,7 +835,7 @@ const RadianceField = forwardRef<FieldHandle, {
         const major = entry.city.rank <= 260;
         const medium = entry.city.rank <= 3000;
         const depthCue = Math.max(0, Math.min(1, (4.25 - position.depth) / 1.65));
-        const depthScale = 0.62 + depthCue * 0.72;
+        const depthScale = 0.48 + depthCue * 0.92;
         const nebulaRadius = (major
           ? 1.1 + Math.pow(bright, 2.2) * 4.9
           : medium
@@ -913,17 +919,31 @@ const RadianceField = forwardRef<FieldHandle, {
       )).sort((a, b) => Number(selectedIds.has(b.city.id)) - Number(selectedIds.has(a.city.id))
         || Number(relatedIds.has(b.city.id)) - Number(relatedIds.has(a.city.id))
         || a.city.rank - b.city.rank);
-      cityContext.font = "600 9px Inter, system-ui, sans-serif";
+      cityContext.font = "500 11px Inter, system-ui, sans-serif";
       cityContext.textBaseline = "middle";
-      labels.slice(0, 8).forEach((entry) => {
-        if (entry.x < 55 || entry.x > cssWidth - 55 || entry.y < 42 || entry.y > cssHeight - 42) return;
+      const occupied: { x: number; y: number; width: number }[] = [];
+      labels.forEach((entry) => {
+        const labelTop = cssHeight < 420 ? 20 : 145;
+        const labelBottom = cssHeight < 420 ? 20 : 100;
+        if (occupied.length >= 6 || entry.x < 24 || entry.y < labelTop || entry.y > cssHeight - labelBottom) return;
         const label = entry.city.name.replace(/ \(.+\)$/, "");
         const selectedCity = selectedIds.has(entry.city.id);
+        const labelWidth = cityContext.measureText(label).width;
+        const placement = [
+          { x: entry.x + 12, y: entry.y },
+          { x: entry.x - labelWidth - 12, y: entry.y },
+          { x: entry.x + 12, y: entry.y - 24 },
+          { x: entry.x + 12, y: entry.y + 24 },
+        ].find((candidate) => candidate.x >= 24 && candidate.x + labelWidth < cssWidth - 24
+          && candidate.y > labelTop && candidate.y < cssHeight - labelBottom
+          && !occupied.some((box) => Math.abs(box.y - candidate.y) < 22 && candidate.x < box.x + box.width + 14 && candidate.x + labelWidth + 14 > box.x));
+        if (!placement) return;
+        occupied.push({ ...placement, width: labelWidth });
         cityContext.strokeStyle = "rgba(4, 7, 10, .92)";
         cityContext.lineWidth = 3;
-        cityContext.strokeText(label, entry.x + 8, entry.y);
-        cityContext.fillStyle = selectedCity ? "rgba(255, 247, 222, .96)" : relatedIds.has(entry.city.id) ? "rgba(225, 225, 207, .76)" : "rgba(247, 244, 235, .48)";
-        cityContext.fillText(label, entry.x + 8, entry.y);
+        cityContext.strokeText(label, placement.x, placement.y);
+        cityContext.fillStyle = selectedCity ? "rgba(255, 247, 222, .98)" : relatedIds.has(entry.city.id) ? "rgba(225, 225, 207, .82)" : "rgba(247, 244, 235, .65)";
+        cityContext.fillText(label, placement.x, placement.y);
       });
     };
 
@@ -960,6 +980,8 @@ const RadianceField = forwardRef<FieldHandle, {
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      const fit = Math.min(1, fieldCanvas.width / fieldCanvas.height / 1.05);
+      const framedView = { ...view, zoom: view.zoom * (fit + (1 - fit) * view.morph) };
       if (lightsTexture) {
         gl.useProgram(surfaceProgram);
         bindAttribute(surfaceAttributes.position, sphereBuffers.position, 3);
@@ -969,7 +991,7 @@ const RadianceField = forwardRef<FieldHandle, {
         gl.uniform1f(surfaceUniforms.morph, view.morph);
         gl.uniform1f(surfaceUniforms.yaw, view.yaw);
         gl.uniform1f(surfaceUniforms.pitch, view.pitch);
-        gl.uniform1f(surfaceUniforms.zoom, view.zoom);
+        gl.uniform1f(surfaceUniforms.zoom, framedView.zoom);
         gl.uniform1i(surfaceUniforms.lights, 0);
         gl.uniform2f(surfaceUniforms.texel, 1 / textureWidth, 1 / textureHeight);
         gl.activeTexture(gl.TEXTURE0);
@@ -988,12 +1010,12 @@ const RadianceField = forwardRef<FieldHandle, {
         gl.uniform1f(pointUniforms.morph, view.morph);
         gl.uniform1f(pointUniforms.yaw, view.yaw);
         gl.uniform1f(pointUniforms.pitch, view.pitch);
-        gl.uniform1f(pointUniforms.zoom, view.zoom);
+        gl.uniform1f(pointUniforms.zoom, framedView.zoom);
         gl.uniform1f(pointUniforms.pixelRatio, Math.min(window.devicePixelRatio || 1, 2));
-        gl.uniform1f(pointUniforms.time, now * 0.001);
+        gl.uniform1f(pointUniforms.time, reducedMotionRef.current ? 0 : now * 0.001);
         gl.drawArrays(gl.POINTS, 0, pointData.count);
       }
-      drawCities(fieldCanvas.width, fieldCanvas.height, view, now);
+      drawCities(fieldCanvas.width, fieldCanvas.height, framedView, reducedMotionRef.current ? 0 : now);
       if (!document.hidden) animationRef.current = requestAnimationFrame(render);
     };
 
@@ -1044,6 +1066,20 @@ const RadianceField = forwardRef<FieldHandle, {
         className="city-field"
         aria-label="Interactive field of 2025 urban lights. Drag to rotate and select a city star."
         role="img"
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "+", "=", "-"].includes(event.key)) return;
+          event.preventDefault();
+          cameraTargetRef.current = null;
+          const view = viewRef.current;
+          if (event.key === "ArrowLeft") view.yaw -= 0.08;
+          if (event.key === "ArrowRight") view.yaw += 0.08;
+          if (event.key === "ArrowUp") view.pitch = Math.max(-1.28, view.pitch - 0.08);
+          if (event.key === "ArrowDown") view.pitch = Math.min(1.28, view.pitch + 0.08);
+          if (event.key === "+" || event.key === "=") view.zoom = Math.min(5.2, view.zoom * 1.1);
+          if (event.key === "-") view.zoom = Math.max(0.72, view.zoom / 1.1);
+          view.lastInput = performance.now();
+        }}
         onPointerDown={(event) => {
           const point = pointerPosition(event);
           cameraTargetRef.current = null;
@@ -1066,7 +1102,8 @@ const RadianceField = forwardRef<FieldHandle, {
             onHover(null);
           } else {
             const hit = nearestCity(point.x, point.y);
-            onHover(hit ? { city: hit.city, x: hit.x, y: hit.y } : null);
+            const bounds = event.currentTarget.getBoundingClientRect();
+            onHover(hit ? { city: hit.city, x: hit.x + bounds.left, y: hit.y + bounds.top } : null);
           }
         }}
         onPointerUp={(event) => {
@@ -1131,7 +1168,7 @@ function CityPortrait({ city, mode, onOpen }: { city: City; mode: ViewMode; onOp
   const populationSignal = Math.max(0, Math.min(1, (Math.log10(city.population) - 4.7) / 2.9));
   const coreSize = 5 + coreSignal * 11;
   const haloSize = starSize + 4 + litSignal * 12;
-  const orbitSize = Math.max(haloSize + 4, 28 + populationSignal * 54);
+  const orbitSize = Math.max(haloSize + 12, 32 + populationSignal * 62);
   const starRgb = balanceColor(city.lightPopulationBalance);
   const starOffsetX = (hash(city.id * 2.17) - 0.5) * 13;
   const starOffsetY = (hash(city.id * 4.31) - 0.5) * 10;
@@ -1141,8 +1178,7 @@ function CityPortrait({ city, mode, onOpen }: { city: City; mode: ViewMode; onOp
     "--core-size": `${coreSize}px`,
     "--halo-size": `${haloSize}px`,
     "--orbit-size": `${orbitSize}px`,
-    "--outer-size": `${orbitSize + 6}px`,
-    "--built-angle": `${Math.min(100, city.builtSharePct / 40 * 100)}%`,
+    "--outer-size": `${orbitSize + 16}px`,
     "--star-rgb": starRgb.join(", "),
     "--star-x": `${starOffsetX}px`,
     "--star-y": `${starOffsetY}px`,
@@ -1160,7 +1196,11 @@ function CityPortrait({ city, mode, onOpen }: { city: City; mode: ViewMode; onOp
       ) : (
         <>
           <div className="portrait-dust" aria-hidden="true" />
-          <div className="portrait-star" aria-hidden="true"><b /><em /><u /><i /></div>
+          <div className="portrait-star" aria-hidden="true">
+            <b /><em /><i />
+            <svg className="portrait-arc" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" pathLength="100" strokeDasharray={`${Math.min(100, city.builtSharePct / 40 * 100)} 100`} /></svg>
+          </div>
+          <div className="fingerprint-key">Core · mean radiance<br />Glow · total signal<br />Halo · lit footprint<br />Orbit · population<br />Arc · built-up share</div>
           <span>{balanceLabel(city.lightPopulationBalance)}</span>
         </>
       )}
@@ -1316,7 +1356,7 @@ export function RadianceExplorer() {
   const [selected, setSelected] = useState<City[]>([]);
   const [query, setQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(true);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
   const [pointCount, setPointCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -1424,7 +1464,7 @@ export function RadianceExplorer() {
   }
 
   return (
-    <main className={`radiance-app mode-${mode}${showcase ? " showcase-mode" : ""}${showcase && !urlStateReady ? " showcase-pending" : ""}`}>
+    <main className={`radiance-app mode-${mode} selection-${selected.length}${showcase ? " showcase-mode" : ""}${showcase && !urlStateReady ? " showcase-pending" : ""}`}>
       <div className="cosmic-haze" aria-hidden="true" />
       <RadianceField
         ref={fieldRef}
@@ -1441,16 +1481,20 @@ export function RadianceExplorer() {
       />
 
       <header className="brand-lockup">
-        <p className="eyebrow">Annual nocturnal radiance · 2025</p>
+        <p className="eyebrow">A portrait of Earth after dark</p>
         <h1>Radiance</h1>
-        <p>The night has another geography.</p>
+        <p className="brand-tagline">The night has another geography.</p>
+        <div className="period-lockup" aria-label="Dataset year and source">
+          <span>NASA Black Marble</span><strong>2025</strong>
+        </div>
       </header>
 
-      <div className="period-lockup" aria-label="Dataset year and source">
-        <span>Observed year</span>
-        <strong>2025</strong>
-        <small>NASA Black Marble</small>
-      </div>
+      {!selected.length && <div className="field-invitation">
+        <span>Drag to explore · scroll to get closer</span>
+        <button onClick={() => setMode(mode === "globe" ? "nebula" : "globe")}>
+          {mode === "globe" ? "Release into Constellation" : "Return to Earth"}<span aria-hidden="true">↗</span>
+        </button>
+      </div>}
 
       <div className="top-controls">
         <div className="mode-switch" aria-label="Radiance view">
@@ -1516,18 +1560,20 @@ export function RadianceExplorer() {
                 <div className="signal-number"><strong>{city.brightness.toFixed(1)}</strong><small>/ 100<br />brightness</small></div>
                 <dl>
                   <div><dt>Population</dt><dd>{formatPopulation(city.population)}</dd></div>
-                  <div><dt>Density</dt><dd>{formatNumber(city.density, 0)}/km²</dd></div>
-                  <div><dt>Built-up area</dt><dd>{formatNumber(city.builtUpAreaKm2, 0)} km²</dd></div>
                   <div><dt>Lit footprint</dt><dd>{formatNumber(city.litAreaKm2, 0)} km²</dd></div>
                   <div><dt>Mean radiance</dt><dd>{formatNumber(city.meanRadiance)} nW/cm²/sr</dd></div>
-                  <div><dt>Peak radiance</dt><dd>{formatNumber(city.peakRadiance)} nW/cm²/sr</dd></div>
                 </dl>
+                <details className="more-measurements"><summary>More measurements</summary><dl>
+                  <div><dt>Density</dt><dd>{formatNumber(city.density, 0)}/km²</dd></div>
+                  <div><dt>Built-up area</dt><dd>{formatNumber(city.builtUpAreaKm2, 0)} km²</dd></div>
+                  <div><dt>Peak radiance</dt><dd>{formatNumber(city.peakRadiance)} nW/cm²/sr</dd></div>
+                </dl></details>
                 <div className="balance-readout"><i style={{ background: `rgb(${balanceColor(city.lightPopulationBalance).join(",")})` }} /><span>{balanceLabel(city.lightPopulationBalance)}</span><strong>{city.lightPopulationBalance.toFixed(0)}</strong></div>
               </article>
             ))}
             {selected.length === 1 && (
-              <aside className="counterpart-panel">
-                <span>Find a counterpart</span>
+              <details className="counterpart-panel" key={selected[0].id}>
+                <summary>Find a counterpart <span aria-hidden="true">+</span></summary>
                 <p>Matches are computed from the complete 2025 city field.</p>
                 <div>
                   {counterparts.map((match) => (
@@ -1539,7 +1585,7 @@ export function RadianceExplorer() {
                   ))}
                 </div>
                 <button className="search-another" onClick={() => document.querySelector<HTMLInputElement>(".search-field input")?.focus()}>Search for another city</button>
-              </aside>
+              </details>
             )}
           </div>
           <footer>{mode === "globe" ? "Select either map to open the aligned flat comparison." : "Core: mean radiance · glow: total signal · halo: lit footprint · dashed orbit: population · outer arc: built-up share."} Brightness is comparative, not electrical output.</footer>
