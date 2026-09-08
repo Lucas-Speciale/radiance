@@ -11,6 +11,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { notifyShowcaseReady, resetShowcaseReady, showcaseIsActive } from "@/lib/showcase";
 import { normalizeAngle, shortestAngleDelta } from "@/lib/radiance";
 
 type ViewMode = "globe" | "nebula";
@@ -655,6 +656,8 @@ const RadianceField = forwardRef<FieldHandle, {
     const cityContext = cityCanvas.getContext("2d");
     if (!gl || !cityContext) return;
     let disposed = false;
+    resetShowcaseReady();
+    let portfolioReady = false;
     let pointData: ReturnType<typeof buildLightPoints> | null = null;
     let lightsTexture: WebGLTexture | null = null;
     const pointProgram = createPointProgram(gl);
@@ -949,6 +952,11 @@ const RadianceField = forwardRef<FieldHandle, {
 
     let previous = performance.now();
     const render = (now: number) => {
+      if (!showcaseIsActive()) {
+        previous = now;
+        animationRef.current = requestAnimationFrame(render);
+        return;
+      }
       resize();
       const elapsed = Math.min(50, now - previous);
       previous = now;
@@ -1016,6 +1024,10 @@ const RadianceField = forwardRef<FieldHandle, {
         gl.drawArrays(gl.POINTS, 0, pointData.count);
       }
       drawCities(fieldCanvas.width, fieldCanvas.height, framedView, reducedMotionRef.current ? 0 : now);
+      if (!portfolioReady && pointData && cities.length && Math.abs(view.morph - view.target) < 0.001) {
+        portfolioReady = true;
+        notifyShowcaseReady();
+      }
       if (!document.hidden) animationRef.current = requestAnimationFrame(render);
     };
 
