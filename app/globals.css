@@ -1,16 +1,11 @@
 :root {
   --void: #030507;
-  --void-soft: #08080d;
   --ink: #f7f4eb;
   --muted: #9ca4a2;
   --line: rgba(230, 231, 222, 0.13);
   --panel: rgba(7, 8, 12, 0.79);
-  --panel-solid: #0c0c13;
   --accent: #d96f47;
   --accent-soft: #e38e6c;
-  --magenta: #d96f47;
-  --violet: #707876;
-  --teal: #4f686a;
   --amber: #ffb368;
   --cream: #fff4d6;
   --shadow: 0 22px 70px rgba(0, 0, 0, 0.5);
@@ -93,9 +88,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-soft
 .showcase-mode .comparison-panel,
 .showcase-mode .spectrum-dock,
 .showcase-mode .data-note,
-.showcase-mode .hover-tooltip,
+.showcase-mode .city-tooltip,
 .showcase-mode .guide-backdrop,
-.showcase-mode .guide-dialog,
 .showcase-mode .focus-backdrop { display: none; }
 .showcase-mode .city-field { cursor: default; }
 .showcase-pending .cosmic-haze,
@@ -364,10 +358,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-soft
 .comparison-panel > header button:hover, .remove-city:hover { color: var(--ink); }
 .comparison-cities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .comparison-cities article,
-.empty-comparison,
 .counterpart-panel { position: relative; min-height: 0; padding: 16px; }
 .comparison-cities article + article,
-.empty-comparison,
 .counterpart-panel { border-left: 1px solid rgba(230, 231, 222, 0.1); }
 .comparison-cities article > span { color: var(--accent-soft); font-size: .59rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
 .comparison-cities h2 { overflow: hidden; margin: 5px 18px 0 0; font-family: Georgia, serif; font-size: 1.6rem; font-weight: 500; letter-spacing: -0.025em; text-overflow: ellipsis; white-space: nowrap; }
@@ -510,9 +502,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-soft
 .counterpart-panel small { overflow: hidden; color: var(--muted); font-size: .6rem; text-overflow: ellipsis; white-space: nowrap; }
 .counterpart-panel b { color: var(--accent-soft); font-size: 0.9rem; }
 .search-another { margin-top: auto; border: 0; padding: 10px 0 0; background: transparent; color: var(--muted); cursor: pointer; font-size: .64rem; text-decoration: underline; text-underline-offset: 3px; }
-.empty-comparison { display: grid; place-content: center; border-top: 0; border-right: 0; border-bottom: 0; background: rgba(255, 255, 255, 0.015); color: var(--muted); cursor: pointer; text-align: center; }
-.empty-comparison i { display: grid; width: 29px; height: 29px; margin: 0 auto 8px; place-items: center; border: 1px dashed rgba(230, 231, 222, 0.28); border-radius: 50%; color: var(--accent-soft); font-style: normal; }
-.empty-comparison span { font-size: 0.56rem; line-height: 1.5; }
 .comparison-panel > footer { padding: 7px 12px 8px; border-top: 1px solid rgba(230, 231, 222, 0.09); color: #747d7a; font-size: .6rem; }
 
 .city-tooltip {
@@ -741,7 +730,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-soft
   .comparison-panel.count-2 .balance-readout { grid-template-columns: auto 1fr; }
   .comparison-panel.count-2 .balance-readout strong { display: none; }
   .counterpart-panel { border-left: 0; border-top: 1px solid var(--line); }
-  .comparison-cities article, .empty-comparison, .counterpart-panel { padding: 11px; }
+  .comparison-cities article, .counterpart-panel { padding: 11px; }
   .signal-number strong { font-size: 1.65rem; }
 
   .spectrum-dock { width: calc(100vw - 20px); grid-template-columns: 1fr auto; gap: 8px; padding-left: 10px; }
